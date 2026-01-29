@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>SISTEMA DE PRODUCTIVIDAD EXTREMA</title>
+
+    <!-- PWA Meta Tags para iOS -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Productividad Extrema">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Productividad Extrema">
+    <meta name="msapplication-TileColor" content="#000000">
+    <meta name="theme-color" content="#000000">
+
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" href="icons/icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="icons/icon-167x167.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180x180.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192x192.png">
+    <link rel="apple-touch-icon" sizes="512x512" href="icons/icon-512x512.png">
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Preload critical resources -->
+    <link rel="preload" href="app-unificada.js" as="script">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary-color: #d4af37;
+            --secondary-color: #4caf50;
+            --tertiary-color: #ff5722;
+            --background-color: #000;
+            --surface-color: #111;
+            --text-color: #fff;
+            --text-secondary: #888;
+            --border-color: #333;
+            --success-color: #4caf50;
+            --error-color: #f44336;
+            --warning-color: #ffc107;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, monospace;
+            background: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.4;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Safe Area para iPhone X y superiores */
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 20px;
+            padding-top: calc(20px + env(safe-area-inset-top));
+            padding-bottom: calc(20px + env(safe-area-inset-bottom));
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 2px solid var(--text-color);
+            background: var(--surface-color);
+            border-radius: 12px;
+        }
+
+        .title {
+            font-size: clamp(24px, 5vw, 32px);
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: var(--text-color);
+        }
+
+        .subtitle {
+            font-size: clamp(14px, 3vw, 18px);
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+        }
+
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .overview-stat {
+            background: var(--surface-color);
+            padding: 15px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            transition: transform 0.2s;
+        }
+
+        .overview-stat:active {
+            transform: scale(0.95);
+        }
+
+        .overview-number {
+            font-size: clamp(20px, 4vw, 24px);
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .overview-label {
+            font-size: clamp(10px, 2.5vw, 12px);
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .navigation {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .nav-button {
+            background: var(--surface-color);
+            color: var(--text-color);
+            border: 2px solid var(--border-color);
+            padding: 18px 20px;
+            font-size: clamp(14px, 3.5vw, 16px);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 12px;
+            text-align: center;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-button:active {
+            transform: scale(0.95);
+        }
+
+        .nav-button:hover {
+            background: #1a1a1a;
+            border-color: #555;
+        }
+
+        .nav-button.active {
+            background: var(--primary-color);
+            color: var(--background-color);
+            border-color: var(--primary-color);
+        }
+
+        .nav-button.reinicio {
+            border-color: var(--primary-color);
+        }
+
+        .nav-button.reinicio.active {
+            background: var(--primary-color);
+        }
+
+        .nav-button.roadmap {
+            border-color: var(--secondary-color);
+        }
+
+        .nav-button.roadmap.active {
+            background: var(--secondary-color);
+        }
+
+        .nav-button.escape {
+            border-color: var(--tertiary-color);
+        }
+
+        .nav-button.escape.active {
+            background: var(--tertiary-color);
+        }
+
+        .nav-button small {
+            font-size: clamp(11px, 2.5vw, 13px);
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .reinicio-section,
+        .roadmap-section,
+        .escape-section {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .day-indicator {
+            background: linear-gradient(135deg, var(--primary-color), #b8860b);
+            color: var(--background-color);
+            padding: 18px;
+            text-align: center;
+            font-size: clamp(16px, 4vw, 20px);
+            font-weight: bold;
+            margin-bottom: 18px;
+            border: 2px solid var(--text-color);
+            position: relative;
+            border-radius: 12px;
+        }
+
+        .day-indicator.roadmap {
+            background: linear-gradient(135deg, var(--secondary-color), #2e7d32);
+        }
+
+        .day-indicator.escape {
+            background: linear-gradient(135deg, var(--tertiary-color), #d84315);
+        }
+
+        .day-indicator.locked {
+            background: linear-gradient(135deg, #333, #111);
+            color: #666;
+        }
+
+        .progress-bar {
+            background: var(--surface-color);
+            height: 28px;
+            border: 2px solid var(--text-color);
+            margin: 18px 0;
+            position: relative;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), #fff);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--background-color);
+            border-radius: 12px;
+            font-size: clamp(12px, 3vw, 14px);
+        }
+
+        .progress-fill.roadmap {
+            background: linear-gradient(90deg, var(--secondary-color), #fff);
+        }
+
+        .progress-fill.escape {
+            background: linear-gradient(90deg, var(--tertiary-color), #fff);
+        }
+
+        .task-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 15px;
+            margin: 10px 0;
+            background: var(--surface-color);
+            border-left: 3px solid var(--border-color);
+            transition: all 0.3s;
+            border-radius: 8px;
+        }
+
+        .task-item:active {
+            transform: scale(0.98);
+        }
+
+        .task-item.completed {
+            border-left-color: var(--success-color);
+            opacity: 0.8;
+            background: #0a1a0a;
+        }
+
+        .task-item.critical {
+            border-left-color: var(--error-color);
+            background: #1a0a0a;
+        }
+
+        .task-checkbox {
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+            margin-right: 15px;
+            margin-top: 2px;
+            accent-color: var(--primary-color);
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-text {
+            font-size: clamp(13px, 3.5vw, 14px);
+            line-height: 1.5;
+        }
+
+        .critical-badge {
+            background: var(--error-color);
+            color: #fff;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: clamp(9px, 2vw, 11px);
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .urgent-badge {
+            background: var(--error-color);
+            color: #fff;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: clamp(9px, 2vw, 11px);
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.6;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        .section-title {
+            font-size: clamp(18px, 4.5vw, 24px);
+            font-weight: bold;
+            margin-bottom: 18px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        .section-title.roadmap {
+            border-bottom-color: var(--secondary-color);
+            color: var(--secondary-color);
+        }
+
+        .section-title.escape {
+            border-bottom-color: var(--tertiary-color);
+            color: var(--tertiary-color);
+        }
+
+        .reminder-banner {
+            background: #1a0000;
+            border: 2px solid var(--error-color);
+            padding: 15px;
+            text-align: center;
+            font-size: clamp(14px, 3.5vw, 16px);
+            font-weight: bold;
+            color: var(--error-color);
+            margin: 18px 0;
+            border-radius: 12px;
+        }
+
+        .day-locked {
+            background: #1a1a1a;
+            border: 2px solid var(--border-color);
+            padding: 30px;
+            text-align: center;
+            color: #666;
+            font-size: clamp(16px, 4vw, 18px);
+            margin: 18px 0;
+            border-radius: 12px;
+        }
+
+        .unlock-requirement {
+            background: #0a0a0a;
+            padding: 15px;
+            margin: 15px 0;
+            border: 1px solid var(--border-color);
+            font-size: clamp(12px, 3vw, 14px);
+            color: var(--text-secondary);
+            border-radius: 8px;
+        }
+
+        .success-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--surface-color);
+            border: 2px solid var(--success-color);
+            color: var(--success-color);
+            padding: 20px;
+            font-weight: bold;
+            z-index: 1000;
+            text-align: center;
+            font-size: clamp(16px, 4vw, 18px);
+            border-radius: 12px;
+            max-width: 90%;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .time-indicator {
+            background: #2196f3;
+            color: #fff;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: clamp(9px, 2vw, 11px);
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .block-indicator,
+        .phase-indicator {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: clamp(10px, 2.5vw, 12px);
+            background: rgba(0, 0, 0, 0.3);
+            padding: 5px 10px;
+            border-radius: 15px;
+        }
+
+        .week-progress {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin: 18px 0;
+            background: var(--surface-color);
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+        }
+
+        .week-day {
+            background: #0a0a0a;
+            padding: 10px 5px;
+            text-align: center;
+            font-size: clamp(10px, 2.5vw, 12px);
+            border-radius: 8px;
+            color: #666;
+        }
+
+        .week-day.completed {
+            background: #1a1a1a;
+            color: var(--success-color);
+            border: 1px solid var(--success-color);
+        }
+
+        .week-day.current {
+            background: var(--primary-color);
+            color: var(--background-color);
+            font-weight: bold;
+        }
+
+        .week-day.failed {
+            background: #1a0a0a;
+            color: var(--error-color);
+            border: 1px solid var(--error-color);
+        }
+
+        .objective {
+            background: #1a1a1a;
+            padding: 18px;
+            margin: 18px 0;
+            border-left: 4px solid var(--success-color);
+            border-radius: 8px;
+        }
+
+        .objective-title {
+            font-weight: bold;
+            color: var(--success-color);
+            margin-bottom: 10px;
+            font-size: clamp(14px, 3.5vw, 16px);
+        }
+
+        .expected-result {
+            background: #0a1a0a;
+            padding: 18px;
+            margin: 18px 0;
+            border-left: 4px solid #2196f3;
+            border-radius: 8px;
+        }
+
+        .result-title {
+            font-weight: bold;
+            color: #2196f3;
+            margin-bottom: 10px;
+            font-size: clamp(14px, 3.5vw, 16px);
+        }
+
+        .tools-section {
+            background: #1a0a0a;
+            padding: 18px;
+            margin: 18px 0;
+            border-left: 4px solid #ff9800;
+            border-radius: 8px;
+        }
+
+        .tools-title {
+            font-weight: bold;
+            color: #ff9800;
+            margin-bottom: 10px;
+            font-size: clamp(14px, 3.5vw, 16px);
+        }
+
+        .tool-item {
+            padding: 8px 0;
+            font-size: clamp(12px, 3vw, 14px);
+            color: #ccc;
+        }
+
+        .app-banned {
+            background: #1a0a0a;
+            border: 2px solid var(--error-color);
+            padding: 15px;
+            margin: 18px 0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-radius: 12px;
+        }
+
+        .app-icon {
+            font-size: clamp(20px, 5vw, 24px);
+            color: var(--error-color);
+        }
+
+        .app-info {
+            flex: 1;
+        }
+
+        .app-name {
+            font-weight: bold;
+            color: var(--error-color);
+            margin-bottom: 5px;
+            font-size: clamp(13px, 3.5vw, 14px);
+        }
+
+        .app-rule {
+            font-size: clamp(11px, 3vw, 14px);
+            color: #ccc;
+        }
+
+        .rules-banner {
+            background: #1a0000;
+            border: 2px solid var(--error-color);
+            padding: 15px;
+            margin: 18px 0;
+            text-align: center;
+            border-radius: 12px;
+        }
+
+        .rule-title {
+            color: var(--error-color);
+            font-weight: bold;
+            font-size: clamp(16px, 4vw, 18px);
+            margin-bottom: 10px;
+        }
+
+        .rule-list {
+            font-size: clamp(12px, 3vw, 14px);
+            color: #ccc;
+            line-height: 1.6;
+        }
+
+        .completion-100 {
+            background: #0a1a0a;
+            border: 2px solid var(--success-color);
+            padding: 15px;
+            text-align: center;
+            font-size: clamp(16px, 4vw, 18px);
+            font-weight: bold;
+            color: var(--success-color);
+            margin: 18px 0;
+            border-radius: 12px;
+        }
+
+        .minimal-routine {
+            background: #1a0a0a;
+            border: 2px solid var(--error-color);
+            padding: 15px;
+            margin: 18px 0;
+            border-radius: 12px;
+        }
+
+        .minimal-routine-title {
+            color: var(--error-color);
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: clamp(14px, 3.5vw, 16px);
+        }
+
+        .routine-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .routine-item:last-child {
+            border-bottom: none;
+        }
+
+        .meal-reminder {
+            background: #0a1a0a;
+            padding: 15px;
+            text-align: center;
+            font-size: clamp(16px, 4vw, 18px);
+            font-weight: bold;
+            color: var(--success-color);
+            border: 1px solid var(--success-color);
+            margin: 15px 0;
+            border-radius: 12px;
+        }
+
+        .exercise-details {
+            background: #0a0a0a;
+            padding: 12px;
+            margin: 12px 0;
+            border-left: 3px solid var(--success-color);
+            font-size: clamp(11px, 3vw, 13px);
+            border-radius: 8px;
+        }
+
+        .formation-block {
+            background: #1a1a1a;
+            padding: 15px;
+            border-left: 4px solid #2196f3;
+            margin: 12px 0;
+            border-radius: 8px;
+        }
+
+        .formation-title {
+            font-weight: bold;
+            color: #2196f3;
+            margin-bottom: 8px;
+            font-size: clamp(13px, 3.5vw, 14px);
+        }
+
+        .home-task {
+            background: #1a1a1a;
+            padding: 15px;
+            margin: 12px 0;
+            border-left: 3px solid #ff9800;
+            border-radius: 8px;
+            font-size: clamp(12px, 3vw, 14px);
+        }
+
+        .timeline {
+            list-style: none;
+        }
+
+        .timeline-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            margin: 8px 0;
+            background: var(--surface-color);
+            border-left: 4px solid var(--border-color);
+            border-radius: 8px;
+        }
+
+        .timeline-item.completed {
+            border-left-color: var(--success-color);
+            opacity: 0.8;
+        }
+
+        .timeline-item.failed {
+            border-left-color: var(--error-color);
+        }
+
+        .time {
+            min-width: 70px;
+            font-weight: bold;
+            color: var(--primary-color);
+            font-size: clamp(12px, 3vw, 14px);
+        }
+
+        .task {
+            flex: 1;
+            margin-left: 15px;
+            font-size: clamp(12px, 3vw, 14px);
+        }
+
+        .timeline-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            margin-left: 10px;
+            accent-color: var(--primary-color);
+        }
+
+        /* Optimización para iPhone 15 Pro Max */
+        @media screen and (min-width: 430px) {
+            .container {
+                max-width: 430px;
+                margin: 0 auto;
+            }
+        }
+
+        /* Modo oscuro mejorado */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --background-color: #000;
+                --surface-color: #111;
+                --text-color: #fff;
+                --text-secondary: #888;
+                --border-color: #333;
+            }
+        }
+
+        /* Prevenir zoom en iOS */
+        input[type="checkbox"] {
+            transform: scale(1.2);
+        }
+
+        /* Scroll personalizado para iOS */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--surface-color);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Instalación PWA Banner */
+        .install-banner {
+            background: linear-gradient(135deg, var(--primary-color), #b8860b);
+            color: var(--background-color);
+            padding: 15px;
+            text-align: center;
+            font-size: clamp(13px, 3.5vw, 15px);
+            font-weight: bold;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .install-banner:active {
+            transform: scale(0.95);
+        }
+
+        .install-banner.hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Banner de instalación PWA -->
+        <div class="install-banner" id="installBanner">
+            📱 INSTALAR EN PANTALLA DE INICIO
+        </div>
+
+        <div class="header">
+            <div class="title">SISTEMA DE PRODUCTIVIDAD</div>
+            <div class="subtitle">3 PLANES INTEGRADOS • EJECUCIÓN DIARIA</div>
+        </div>
+
+        <div class="stats-overview">
+            <div class="overview-stat">
+                <div class="overview-number" id="totalDaysCompleted">0</div>
+                <div class="overview-label">DÍAS TOTALES</div>
+            </div>
+            <div class="overview-stat">
+                <div class="overview-number" id="currentStreak">0</div>
+                <div class="overview-label">RACHA ACTUAL</div>
+            </div>
+            <div class="overview-stat">
+                <div class="overview-number" id="activePlans">3</div>
+                <div class="overview-label">PLANES ACTIVOS</div>
+            </div>
+            <div class="overview-stat">
+                <div class="overview-number" id="overallProgress">0%</div>
+                <div class="overview-label">PROGRESO</div>
+            </div>
+        </div>
+
+        <div class="navigation">
+            <button class="nav-button reinicio active" data-section="reinicio">
+                🔄 REINICIO 30 DÍAS<br>
+                <small>Productividad Extrema</small>
+            </button>
+            <button class="nav-button roadmap" data-section="roadmap">
+                💰 ROADMAP FANTASMA<br>
+                <small>Ingresos Automatizados</small>
+            </button>
+            <button class="nav-button escape" data-section="escape">
+                🚫 ESCAPE DIGITAL<br>
+                <small>Desintoxicación Digital</small>
+            </button>
+        </div>
+
+        <!-- SECCIÓN REINICIO 30 DÍAS -->
+        <div class="section active" id="reinicio">
+            <div class="reinicio-section">
+                <div class="day-indicator" id="reinicioDayIndicator">
+                    DÍA 1 - NO PIENSES. EJECUTA.
+                </div>
+
+                <div class="progress-bar">
+                    <div class="progress-fill" id="reinicioProgressFill" style="width: 0%">
+                        0%
+                    </div>
+                </div>
+
+                <div class="minimal-routine">
+                    <div class="minimal-routine-title">RUTINA MÍNIMA OBLIGATORIA</div>
+                    <div class="routine-item">
+                        <input type="checkbox" class="checkbox" id="reinicioExerciseCheck">
+                        <span>Ejercicio completado</span>
+                    </div>
+                    <div class="routine-item">
+                        <input type="checkbox" class="checkbox" id="reinicioMealsCheck">
+                        <span>2 comidas realizadas</span>
+                    </div>
+                    <div class="routine-item">
+                        <input type="checkbox" class="checkbox" id="reinicioFocusCheck">
+                        <span>30 min de foco real</span>
+                    </div>
+                    <div class="routine-item">
+                        <input type="checkbox" class="checkbox" id="reinicioSleepCheck">
+                        <span>Dormir programado</span>
+                    </div>
+                </div>
+
+                <div class="meal-reminder">
+                    COMER. SIMPLE. SIN PENSAR.
+                </div>
+
+                <div class="exercise-details hidden" id="reinicioExerciseDetails">
+                    <!-- Detalles del ejercicio del día -->
+                </div>
+
+                <div class="section-title">TIMELINE DEL DÍA</div>
+                <ul class="timeline" id="reinicioTimeline">
+                </ul>
+
+                <div class="section-title">BLOQUE FORMACIÓN</div>
+                <div id="reinicioFormationBlock">
+                </div>
+
+                <div class="section-title">TAREA DEL HOGAR</div>
+                <div class="home-task" id="reinicioHomeTask">
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN ROADMAP FANTASMA -->
+        <div class="section" id="roadmap">
+            <div class="roadmap-section">
+                <div class="day-indicator roadmap" id="roadmapDayIndicator">
+                    DÍA 1 - FUNDACIÓN FANTASMA
+                    <div class="block-indicator">BLOQUE 1/4</div>
+                </div>
+
+                <div class="progress-bar">
+                    <div class="progress-fill roadmap" id="roadmapProgressFill" style="width: 0%">
+                        0%
+                    </div>
+                </div>
+
+                <div class="reminder-banner">
+                    NO VENDES. CONSTRUYES EL SISTEMA.
+                </div>
+
+                <div class="section-title roadmap">DÍA ACTUAL</div>
+                <div id="roadmapDayContent">
+                </div>
+
+                <div class="day-locked hidden" id="roadmapDayLocked">
+                    DÍA BLOQUEADO
+                    <div class="unlock-requirement" id="roadmapUnlockRequirement">
+                        Completa las tareas críticas del día anterior para desbloquear
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN ESCAPE DIGITAL -->
+        <div class="section" id="escape">
+            <div class="escape-section">
+                <div class="day-indicator escape" id="escapeDayIndicator">
+                    DÍA 1 - DESINTOXICACIÓN INICIAL
+                    <div class="phase-indicator">FASE 1/3</div>
+                </div>
+
+                <div class="rules-banner">
+                    <div class="rule-title">🚫 REGLAS OBLIGATORIAS</div>
+                    <div class="rule-list">
+                        • Prohibido Instagram, TikTok, YouTube (móvil)<br>
+                        • YouTube PC máximo 30 min diarios<br>
+                        • Cada impulso de scroll → acción productiva<br>
+                        • 100% de cumplimiento diario obligatorio<br>
+                        • Acciones ≤ 60 min, concretas y medibles
+                    </div>
+                </div>
+
+                <div class="app-banned">
+                    <div class="app-icon">🚫</div>
+                    <div class="app-info">
+                        <div class="app-name">APPS PROHIBIDAS</div>
+                        <div class="app-rule">Instagram, TikTok, YouTube, X, Noticias</div>
+                    </div>
+                </div>
+
+                <div class="progress-bar">
+                    <div class="progress-fill escape" id="escapeProgressFill" style="width: 0%">
+                        0%
+                    </div>
+                </div>
+
+                <div class="week-progress" id="escapeWeekProgress">
+                    <!-- Progreso semanal dinámico -->
+                </div>
+
+                <div class="reminder-banner">
+                    ⚠️ 100% DE CUMPLIMIENTO OBLIGATORIO
+                </div>
+
+                <div class="completion-100 hidden" id="escapeCompletionMessage">
+                    ✅ DÍA COMPLETADO 100% - MAÑANA CONTINÚAS
+                </div>
+
+                <div class="section-title escape">ACCIONES DEL DÍA</div>
+                <div id="escapeActionsList">
+                </div>
+
+                <div class="day-locked hidden" id="escapeDayLocked">
+                    DÍA BLOQUEADO
+                    <div class="unlock-requirement" id="escapeUnlockRequirement">
+                        Debes completar el 100% de las acciones para continuar
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // PWA Installation Logic
+        let deferredPrompt;
+        const installBanner = document.getElementById('installBanner');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installBanner.classList.remove('hidden');
+        });
+
+        installBanner.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                console.log(`User response to the install prompt: ${outcome}`);
+                deferredPrompt = null;
+                installBanner.classList.add('hidden');
+            }
+        });
+
+        // Hide install banner if app is already installed
+        window.addEventListener('appinstalled', () => {
+            installBanner.classList.add('hidden');
+            console.log('PWA was installed');
+        });
+
+        // Check if app is running in standalone mode
+        if (window.matchMedia('(display-mode: standalone)').matches) {
+            installBanner.classList.add('hidden');
+        }
+
+        // Register service worker for PWA functionality
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js')
+                    .then(registration => {
+                        console.log('Service Worker registered successfully:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.log('Service Worker registration failed:', error);
+                    });
+            });
+        }
+    </script>
+</body>
+
+</html>
